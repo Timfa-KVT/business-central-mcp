@@ -113,7 +113,15 @@ export class ActionService {
     }
 
     const lower = actionKey(actionName);
-    const actionNode = allActions.find(a => actionKey(a.properties.caption ?? '') === lower);
+    // BC can render one AL action twice: a hidden copy in the (invisible) CommandBar
+    // and the visible button in the ActionBar of a modal list dialog (same
+    // ControlIdentifier). Invoking the hidden copy is a silent server-side no-op,
+    // so prefer the copy the user can actually click.
+    const matches = allActions.filter(a => actionKey(a.properties.caption ?? '') === lower);
+    const visibility = matches.length > 1 ? treeGroupVisibility(form.root) : undefined;
+    const actionNode = (visibility
+      ? matches.find(a => isEffectivelyVisible(form.root, a.controlPath, visibility, ctx.wizardState))
+      : undefined) ?? matches[0];
     if (!actionNode) {
       // Provide the cross-section hint
       for (const [otherId, otherSection] of ctx.sections) {
