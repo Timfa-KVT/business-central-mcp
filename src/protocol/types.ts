@@ -109,6 +109,8 @@ export interface DataLoadedEvent {
   readonly controlPath: string;
   readonly currentRowOnly: boolean;
   readonly rows: unknown[];
+  /** `ControlReference.formId`: the part that owns the repeater when the rows ride on the host's formId. */
+  readonly refFormId?: string;
 }
 
 /**
@@ -131,6 +133,8 @@ export interface RowDeltaEvent {
   readonly index?: number;
   /** Row cell values (insert/update). Absent for remove. */
   readonly cells?: Record<string, unknown>;
+  /** `ControlReference.formId`: the part that owns the repeater when the row change rides on the host's formId. */
+  readonly refFormId?: string;
 }
 
 export interface PropertyChangedEvent {
