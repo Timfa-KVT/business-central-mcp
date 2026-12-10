@@ -218,7 +218,13 @@ export class PageEventRouter {
     let childRepeaterFormId: string | undefined;
     let factboxFormId: string | undefined;
 
-    if (controlPath) {
+    // A part's rows ride on the host's formId too, and refFormId names the part. Every part
+    // tree is rooted at `server:`, so the path alone is ambiguous: a page with several list
+    // parts (e.g. a card with a Components subpage) then got its rows in the wrong form or none.
+    if ((event.type === 'DataLoaded' || event.type === 'RowDelta') && event.refFormId
+        && event.refFormId !== formId && page.forms.has(event.refFormId)) {
+      childRepeaterFormId = event.refFormId;
+    } else if (controlPath) {
       // Child-repeater routing: BC sends DataLoaded with the root formId but
       // a controlPath that belongs to a child form's repeater.
       const childRepeater = findChildFormByRepeaterPath(page, formId, controlPath);
