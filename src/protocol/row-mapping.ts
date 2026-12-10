@@ -129,6 +129,18 @@ export function mapRowCellKeys(
   }));
 }
 
+/**
+ * The column a list page names in IndentationControls (live: "Equipment Type Description" on the
+ * Components subpage, "Equipment Type" in the Equipment Types dialog) rides inside a `treenode`
+ * cell: `{ type: 'treeNode', children: { <binder>: <cell> } }`. The cell itself has no value, so
+ * that column read as null. Use the (first) child's cell, as upstream 3.0 does.
+ */
+function unwrapTreeNode(cell: Record<string, unknown>): Record<string, unknown> {
+  if (cell.type !== 'treeNode' || !cell.children || typeof cell.children !== 'object') return cell;
+  const first = Object.values(cell.children as Record<string, unknown>)[0];
+  return first && typeof first === 'object' ? first as Record<string, unknown> : {};
+}
+
 export function remapCells(
   cells: Record<string, unknown>,
   binderMap: Map<string, string>,
@@ -139,7 +151,7 @@ export function remapCells(
     // Extract the display value from BC's cell structure
     // BC sends cells as objects like { stringValue: "...", objectValue: ..., editable: ..., ... }
     if (rawValue && typeof rawValue === 'object') {
-      const cell = rawValue as Record<string, unknown>;
+      const cell = unwrapTreeNode(rawValue as Record<string, unknown>);
       // Prefer stringValue (formatted), fall back to objectValue (raw), then null for empty cells
       result[caption] = cell.stringValue ?? cell.objectValue ?? null;
     } else {
